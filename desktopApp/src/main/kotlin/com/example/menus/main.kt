@@ -4,17 +4,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import com.example.menus.helpers.MenuActions
-import com.example.menus.helpers.OperationType
+import com.example.menus.helpers.AccionesMenu
+import com.example.menus.helpers.TextosMenu
 
 fun main() {
     System.setProperty("apple.laf.useScreenMenuBar", "true")
     System.setProperty("apple.awt.application.name", "Menus")
 
     application {
-        var operationHandler: (OperationType) -> Unit = {}
-        var logoutHandler: () -> Unit = {}
-        var exitHandler: () -> Unit = { exitApplication() }
+        var accionesMenuActual = AccionesMenu()
 
         Window(
             onCloseRequest = ::exitApplication,
@@ -22,21 +20,43 @@ fun main() {
         ) {
             MenuBar {
                 Menu("Operaciones") {
-                    MenuActions.options.forEach { option ->
-                        Item(
-                            option.title,
-                            onClick = { operationHandler(option.operation) },
-                        )
-                    }
+                    Item(
+                        TextosMenu.SUMAR,
+                        onClick = {
+                            accionesMenuActual.sumar()
+                        },
+                    )
+                    Item(
+                        TextosMenu.RESTAR,
+                        onClick = {
+                            accionesMenuActual.restar()
+                        },
+                    )
+                    Item(
+                        TextosMenu.MULTIPLICAR,
+                        onClick = {
+                            accionesMenuActual.multiplicar()
+                        },
+                    )
+                    Item(
+                        TextosMenu.DIVIDIR,
+                        onClick = {
+                            accionesMenuActual.dividir()
+                        },
+                    )
                 }
                 Menu("Archivo") {
                     Item(
-                        MenuActions.LOGOUT_TITLE,
-                        onClick = { logoutHandler() },
+                        TextosMenu.CERRAR_SESION,
+                        onClick = {
+                            accionesMenuActual.cerrarSesion()
+                        },
                     )
                     Item(
-                        MenuActions.EXIT_TITLE,
-                        onClick = { exitHandler() },
+                        TextosMenu.SALIR,
+                        onClick = {
+                            accionesMenuActual.salir()
+                        },
                     )
                 }
             }
@@ -44,10 +64,8 @@ fun main() {
             MaterialTheme {
                 App(
                     onExit = ::exitApplication,
-                    topBar = { onOperation, onLogout, onExit ->
-                        operationHandler = onOperation
-                        logoutHandler = onLogout
-                        exitHandler = onExit
+                    topBar = { accionesMenuRecibidas ->
+                        accionesMenuActual = accionesMenuRecibidas
                     },
                 )
             }

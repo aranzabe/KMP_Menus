@@ -9,7 +9,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,9 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.menus.helpers.OperationType
+import com.example.menus.helpers.AccionesMenu
 import com.example.menus.helpers.Rutas
 import com.example.menus.screens.CalculatorViewModel
 import com.example.menus.screens.PantallaCalculadora
@@ -28,52 +26,69 @@ import com.example.menus.screens.PantallaResultado
 
 @Composable
 fun App(
-    selectedOperation: OperationType? = null,
-    onOperationConsumed: () -> Unit = {},
     onExit: () -> Unit = {},
-    topBar: @Composable (onOperation: (OperationType) -> Unit, onLogout: () -> Unit, onExit: () -> Unit) -> Unit = { _, _, _ -> },
+    topBar: @Composable (accionesMenu: AccionesMenu) -> Unit = {},
 ) {
     val navController = rememberNavController()
     val calculadoraViewModel: CalculatorViewModel = viewModel { CalculatorViewModel() }
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
-    var showLogoutMessage by remember { mutableStateOf(false) }
+    var mostrarMensajeLogout by remember { mutableStateOf(false) }
 
-    fun goToCalculator() {
-        if (navController.currentBackStackEntry?.destination?.route != Rutas.pantallaCalculadora) {
+    fun irAPantallaCalculadora() {
+        val rutaActual = navController.currentBackStackEntry?.destination?.route
+        if (rutaActual != Rutas.pantallaCalculadora) {
             navController.popBackStack(Rutas.pantallaCalculadora, inclusive = false)
         }
     }
 
-    fun performOperation(operation: OperationType) {
-        showLogoutMessage = false
-        goToCalculator()
-        when (operation) {
-            OperationType.SUMA -> calculadoraViewModel.sumar()
-            OperationType.RESTA -> calculadoraViewModel.restar()
-            OperationType.MULTIPLICACION -> calculadoraViewModel.multiplicar()
-            OperationType.DIVISION -> calculadoraViewModel.dividir()
-        }
+    fun pulsarSumar() {
+        mostrarMensajeLogout = false
+        irAPantallaCalculadora()
+        calculadoraViewModel.sumar()
     }
 
-    fun logout() {
+    fun pulsarRestar() {
+        mostrarMensajeLogout = false
+        irAPantallaCalculadora()
+        calculadoraViewModel.restar()
+    }
+
+    fun pulsarMultiplicar() {
+        mostrarMensajeLogout = false
+        irAPantallaCalculadora()
+        calculadoraViewModel.multiplicar()
+    }
+
+    fun pulsarDividir() {
+        mostrarMensajeLogout = false
+        irAPantallaCalculadora()
+        calculadoraViewModel.dividir()
+    }
+
+    fun pulsarCerrarSesion() {
         calculadoraViewModel.onNumero1Change("")
         calculadoraViewModel.onNumero2Change("")
-        showLogoutMessage = true
-        goToCalculator()
+        mostrarMensajeLogout = true
+        irAPantallaCalculadora()
     }
 
-    LaunchedEffect(selectedOperation) {
-        selectedOperation?.let {
-            performOperation(it)
-            onOperationConsumed()
-        }
+    fun pulsarSalir() {
+        onExit()
     }
+
+    val accionesMenu = remember { AccionesMenu() }
+    accionesMenu.sumar = ::pulsarSumar
+    accionesMenu.restar = ::pulsarRestar
+    accionesMenu.multiplicar = ::pulsarMultiplicar
+    accionesMenu.dividir = ::pulsarDividir
+    accionesMenu.cerrarSesion = ::pulsarCerrarSesion
+    accionesMenu.salir = ::pulsarSalir
 
     MaterialTheme {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            topBar = { topBar(::performOperation, ::logout, onExit) },
+            topBar = {
+                topBar(accionesMenu)
+            },
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
                 NavHost(
@@ -84,7 +99,7 @@ fun App(
                         PantallaCalculadora(
                             viewModel = calculadoraViewModel,
                             onNavigateToResult = {
-                                showLogoutMessage = false
+                                mostrarMensajeLogout = false
                                 navController.navigate(Rutas.pantallaResultado)
                             },
                         )
@@ -97,11 +112,11 @@ fun App(
                     }
                 }
 
-                if (showLogoutMessage) {
+                if (mostrarMensajeLogout) {
                     AlertDialog(
-                        onDismissRequest = { showLogoutMessage = false },
+                        onDismissRequest = { mostrarMensajeLogout = false },
                         confirmButton = {
-                            TextButton(onClick = { showLogoutMessage = false }) {
+                            TextButton(onClick = { mostrarMensajeLogout = false }) {
                                 Text("Aceptar")
                             }
                         },

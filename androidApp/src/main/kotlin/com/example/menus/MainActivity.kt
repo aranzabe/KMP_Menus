@@ -20,7 +20,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,8 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.menus.helpers.MenuActions
-import com.example.menus.helpers.OperationType
+import com.example.menus.helpers.AccionesMenu
+import com.example.menus.helpers.TextosMenu
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -51,8 +50,9 @@ class MainActivity : ComponentActivity() {
 fun AndroidApp(onExit: () -> Unit = {}) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    var showOverflow by remember { mutableStateOf(false) }
-    var operationHandler by remember { mutableStateOf<(OperationType) -> Unit>({}) }
+    var mostrarMenuOverflow by remember { mutableStateOf(false) }
+
+    val accionesMenuActual = remember { AccionesMenu() }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -64,23 +64,52 @@ fun AndroidApp(onExit: () -> Unit = {}) {
                     modifier = Modifier.padding(16.dp),
                 )
                 HorizontalDivider()
-                MenuActions.options.forEach { option ->
-                    NavigationDrawerItem(
-                        label = { Text(option.title) },
-                        selected = false,
-                        onClick = {
-                            operationHandler(option.operation)
-                            scope.launch { drawerState.close() }
-                        },
-                    )
-                }
+
+                NavigationDrawerItem(
+                    label = { Text(TextosMenu.SUMAR) },
+                    selected = false,
+                    onClick = {
+                        accionesMenuActual.sumar()
+                        scope.launch { drawerState.close() }
+                    },
+                )
+                NavigationDrawerItem(
+                    label = { Text(TextosMenu.RESTAR) },
+                    selected = false,
+                    onClick = {
+                        accionesMenuActual.restar()
+                        scope.launch { drawerState.close() }
+                    },
+                )
+                NavigationDrawerItem(
+                    label = { Text(TextosMenu.MULTIPLICAR) },
+                    selected = false,
+                    onClick = {
+                        accionesMenuActual.multiplicar()
+                        scope.launch { drawerState.close() }
+                    },
+                )
+                NavigationDrawerItem(
+                    label = { Text(TextosMenu.DIVIDIR) },
+                    selected = false,
+                    onClick = {
+                        accionesMenuActual.dividir()
+                        scope.launch { drawerState.close() }
+                    },
+                )
             }
         },
     ) {
         App(
             onExit = onExit,
-            topBar = { onOperation, onLogout, onExitAction ->
-                SideEffect { operationHandler = onOperation }
+            topBar = { accionesMenuRecibidas ->
+                accionesMenuActual.sumar = accionesMenuRecibidas.sumar
+                accionesMenuActual.restar = accionesMenuRecibidas.restar
+                accionesMenuActual.multiplicar = accionesMenuRecibidas.multiplicar
+                accionesMenuActual.dividir = accionesMenuRecibidas.dividir
+                accionesMenuActual.cerrarSesion = accionesMenuRecibidas.cerrarSesion
+                accionesMenuActual.salir = accionesMenuRecibidas.salir
+
                 TopAppBar(
                     title = { Text("Menus") },
                     navigationIcon = {
@@ -90,25 +119,25 @@ fun AndroidApp(onExit: () -> Unit = {}) {
                     },
                     actions = {
                         Box {
-                            TextButton(onClick = { showOverflow = true }) {
+                            TextButton(onClick = { mostrarMenuOverflow = true }) {
                                 Text("⋮")
                             }
                             DropdownMenu(
-                                expanded = showOverflow,
-                                onDismissRequest = { showOverflow = false },
+                                expanded = mostrarMenuOverflow,
+                                onDismissRequest = { mostrarMenuOverflow = false },
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text(MenuActions.LOGOUT_TITLE) },
+                                    text = { Text(TextosMenu.CERRAR_SESION) },
                                     onClick = {
-                                        showOverflow = false
-                                        onLogout()
+                                        mostrarMenuOverflow = false
+                                        accionesMenuActual.cerrarSesion()
                                     },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text(MenuActions.EXIT_TITLE) },
+                                    text = { Text(TextosMenu.SALIR) },
                                     onClick = {
-                                        showOverflow = false
-                                        onExitAction()
+                                        mostrarMenuOverflow = false
+                                        accionesMenuActual.salir()
                                     },
                                 )
                             }

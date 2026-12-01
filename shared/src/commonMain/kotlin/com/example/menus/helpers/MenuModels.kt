@@ -1,18 +1,19 @@
 package com.example.menus.helpers
 
-enum class OperationType {
-    SUMA, RESTA, MULTIPLICACION, DIVISION
+class AccionesMenu {
+    var sumar: () -> Unit = {}
+    var restar: () -> Unit = {}
+    var multiplicar: () -> Unit = {}
+    var dividir: () -> Unit = {}
+    var cerrarSesion: () -> Unit = {}
+    var salir: () -> Unit = {}
 }
 
-data class MenuOption(val id: String, val title: String, val operation: OperationType)
-
-object MenuActions {
-    val options = listOf(
-        MenuOption("sumar", "Sumar", OperationType.SUMA),
-        MenuOption("restar", "Restar", OperationType.RESTA),
-        MenuOption("multiplicar", "Multiplicar", OperationType.MULTIPLICACION),
-        MenuOption("dividir", "Dividir", OperationType.DIVISION),
-    )
-    const val LOGOUT_TITLE = "Cerrar sesión"
-    const val EXIT_TITLE = "Salir"
+object TextosMenu {
+    const val SUMAR = "Sumar"
+    const val RESTAR = "Restar"
+    const val MULTIPLICAR = "Multiplicar"
+    const val DIVIDIR = "Dividir"
+    const val CERRAR_SESION = "Cerrar sesión"
+    const val SALIR = "Salir"
 }
